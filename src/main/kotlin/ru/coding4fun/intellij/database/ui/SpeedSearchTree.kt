@@ -26,9 +26,8 @@ class SpeedSearchTree(rootNode: CheckedTreeNode, getTextFun: ((Any) -> String)) 
 	private class SpeedSearchCellRenderer(val getTextFun: ((Any) -> String)) : CheckboxTree.CheckboxTreeCellRenderer() {
 		var speedSearch: TreeSpeedSearch? = null
 
-		override fun customizeRenderer(tree: JTree?, value: Any?, selected: Boolean, expanded: Boolean, leaf: Boolean, row: Int, hasFocus: Boolean) {
+		override fun customizeRenderer(tree: JTree, value: Any, selected: Boolean, expanded: Boolean, leaf: Boolean, row: Int, hasFocus: Boolean) {
 			if (speedSearch == null) return
-			if (value == null) return
 			val text = getTextFun(value)
 			val attributes = SimpleTextAttributes.REGULAR_ATTRIBUTES
 			SearchUtil.appendFragments(

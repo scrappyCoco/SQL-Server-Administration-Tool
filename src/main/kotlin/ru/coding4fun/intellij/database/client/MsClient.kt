@@ -1,6 +1,5 @@
 package ru.coding4fun.intellij.database.client
 
-import com.intellij.database.dataSource.AsyncUtil
 import com.intellij.notification.Notification
 import com.intellij.notification.NotificationType
 import com.intellij.notification.Notifications
@@ -25,19 +24,23 @@ abstract class MsClient(val project: Project) {
 		queryDefinitions: List<QueryDefinition>,
 		successHandler: Consumer<Unit>
 	) {
-		var hasErrors = false
 		val task = object : Task.Backgroundable(project, taskDesc) {
 			override fun run(indicator: ProgressIndicator) {
-				AsyncUtil.markAsyncFriendly(indicator, true)
-
 				var queryNumber = 0.0
+				val total = queryDefinitions.size.toDouble().coerceAtLeast(1.0)
 				for (queryDefinition in queryDefinitions) {
 					queryNumber += 1.0
 					indicator.text = queryDefinition.progressDesc
-					indicator.fraction = queryDefinitions.size.toDouble() / queryNumber
-					val request = invokeDbRequest(queryDefinition) { hasErrors = true }
-					if (hasErrors) break
-					queryDefinition.consumer.accept(request)
+					indicator.fraction = queryNumber / total
+					var queryFailed = false
+					try {
+						val request = invokeDbRequest(queryDefinition) { queryFailed = true }
+						if (!queryFailed) {
+							queryDefinition.consumer.accept(request)
+						}
+					} catch (e: Throwable) {
+						logger.error("Error executing query ${queryDefinition.resPath}", e)
+					}
 				}
 				indicator.stop()
 			}
@@ -65,8 +68,15 @@ abstract class MsClient(val project: Project) {
 		}
 		val request = MsRequest(project, sql)
 		val semaphore = Semaphore(0, true)
+		val released = java.util.concurrent.atomic.AtomicBoolean(false)
+		fun releaseOnce() {
+			if (released.compareAndSet(false, true)) {
+				semaphore.release()
+			}
+		}
+
 		request.onLastRowAdded = {
-			semaphore.release()
+			releaseOnce()
 		}
 		request.promise.onError {
 			logger.error(sql, it)
@@ -79,10 +89,21 @@ abstract class MsClient(val project: Project) {
 					NotificationType.ERROR
 				)
 			)
-			semaphore.release()
+			releaseOnce()
 		}
-		MsConnectionManager.client!!.messageBus.dataProducer.processRequest(request)
-		semaphore.acquire()
+		request.promise.onProcessed {
+			releaseOnce()
+		}
+
+		val messageBus = MsConnectionManager.client?.messageBus ?: MsConnectionManager.session?.messageBus
+		if (messageBus != null) {
+			messageBus.dataProducer.processRequest(request)
+			semaphore.acquire()
+		} else {
+			val err = IllegalStateException("No active database session or client found.")
+			logger.error(err)
+			errorHandler(err)
+		}
 
 		return request
 	}

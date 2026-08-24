@@ -8,6 +8,6 @@ import ru.coding4fun.intellij.database.ui.form.security.AsymmetricKeyDialog
 
 class NewAsymmetricKeyAction : NewModelAction<MsAsymmetricKeyModel, AsymmetricKeyDialog>(
 	KindPaths.asymmetricKey,
-	AsymmetricKeyDialog(),
+	::AsymmetricKeyDialog,
 	SecurityDataProviders::getAsymmetricKey
 )

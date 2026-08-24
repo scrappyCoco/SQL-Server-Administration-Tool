@@ -8,7 +8,7 @@ import javax.swing.tree.DefaultMutableTreeNode
 
 class LoginFolderBuilder(folderNode: DefaultMutableTreeNode, treeModel: MsTreeModel) :
 	FolderBuilder(folderNode, treeModel) {
-	private val groupKinds: MutableMap<MsKind, DefaultMutableTreeNode?> = mutableMapOf()
+	private val groupKinds: MutableMap<MsKind, DefaultMutableTreeNode> = mutableMapOf()
 
 	private val labelKindToGroupFolder = mapOf(
 		MsKind.WINDOWS_GROUP to MsKind.WINDOWS_GROUP_FOLDER,
@@ -21,14 +21,17 @@ class LoginFolderBuilder(folderNode: DefaultMutableTreeNode, treeModel: MsTreeMo
 
 	override fun distribute(treeLabels: Collection<TreeLabel>) {
 		for (treeLabel in treeLabels) {
-			val groupKind = labelKindToGroupFolder[treeLabel.kind!!]!!
+			val groupKind = labelKindToGroupFolder[treeLabel.kind] ?: MsKind.WINDOWS_OTHER_FOLDER
 			val subFolder = groupKinds.getOrPut(groupKind) {
 				val groupLabel = TreeLabel(groupKind)
 				val groupNode = DefaultMutableTreeNode(groupLabel)
 				folderNode.add(groupNode)
 				groupNode
-			}!!
+			}
 
+			if (subFolder.treeLabel.children == null) {
+				subFolder.treeLabel.children = arrayListOf()
+			}
 			subFolder.treeLabel.children!!.add(treeLabel)
 			subFolder.add(DefaultMutableTreeNode(treeLabel))
 		}

@@ -8,6 +8,6 @@ import ru.coding4fun.intellij.database.ui.form.security.ServerAuditSpecification
 
 class NewServerAuditSpecificationAction : NewModelAction<MsServerAuditSpecModel, ServerAuditSpecificationDialog>(
 	KindPaths.auditSpecification,
-	ServerAuditSpecificationDialog(),
+	::ServerAuditSpecificationDialog,
 	SecurityDataProviders::getServerAuditSpecificationProvider
 )

@@ -1,6 +1,5 @@
 package ru.coding4fun.intellij.database.ui.format
 
-import com.intellij.database.util.replicate
 import ru.coding4fun.intellij.database.ui.form.state.TextFieldGetter
 import javax.swing.JFormattedTextField
 import javax.swing.text.MaskFormatter
@@ -13,7 +12,7 @@ object TimeFormatter: MaskFormatter("##:##:##") {
 
 	fun setTime(intTime: Int, textField: JFormattedTextField) {
 		var timeString = intTime.toString()
-		timeString = "0".replicate(6 - timeString.length) + timeString
+		timeString = "0".repeat(6 - timeString.length) + timeString
 
 		val formattedString = timeString.substring(0, 2) + ":" +
 				timeString.substring(2, 4) + ":" +

@@ -15,7 +15,7 @@ object AgentCategoryUtil {
 
 		return StringBuilder()
 			.append("EXEC msdb.dbo.sp_add_category  ").appendJbLn()
-			.append(" @class = N'", kind.toString().toUpperCase(), "',").appendJbLn()
+			.append(" @class = N'", kind.toString().uppercase(), "',").appendJbLn()
 			.append(" @type = '", type, "',").appendJbLn()
 			.append(" @name = N'...';").appendJbLn()
 			.toString()

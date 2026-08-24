@@ -5,8 +5,8 @@ import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiFileFactory
 import com.intellij.sql.dialects.mssql.MsDialect
-import com.intellij.util.ResourceUtil
 import ru.coding4fun.intellij.database.action.script.InvokeKind
+import ru.coding4fun.intellij.database.client.MsResourceUtil
 import ru.coding4fun.intellij.database.data.property.agent.AgentDataProviders
 import ru.coding4fun.intellij.database.data.property.security.ModelDataProvider
 import ru.coding4fun.intellij.database.data.property.security.SecurityDataProviders
@@ -23,18 +23,13 @@ import java.util.function.Consumer
 
 object ScriptActionUtil {
 	fun updateVisibility(e: AnActionEvent, labelKinds: Set<MsKind>) {
-		val labels = e.getData(MsDataKeys.LABELS)!!
-
-		e.presentation.isVisible = false
-
-		for (label in labels) {
-			if (labelKinds.contains(label.kind)) {
-				e.presentation.isVisible = true
-				return
-			}
-
+		val labels = e.getData(MsDataKeys.LABELS)
+		if (labels.isNullOrEmpty()) {
+			e.presentation.isVisible = false
 			return
 		}
+
+		e.presentation.isVisible = labels.any { labelKinds.contains(it.kind) }
 	}
 
 	fun openSqlDocument(sqlCode: String, project: Project) {
@@ -49,17 +44,17 @@ object ScriptActionUtil {
 
 
 	fun openScriptByResourceHandler(event: AnActionEvent, handlers: Map<MsKind, ResourceActionHandler>) {
-		val selectedLabel = event.getData(MsDataKeys.LABELS)!!.first()
-		val actionHandler = handlers.getValue(selectedLabel.kind)
+		val project = event.project ?: return
+		val selectedLabel = event.getData(MsDataKeys.LABELS)?.firstOrNull() ?: return
+		val actionHandler = handlers[selectedLabel.kind] ?: return
 		val resourceUri = actionHandler.resource
 		val filedValue = actionHandler.fieldToSubstitute.invoke(selectedLabel)
 		val script = substituteResource(resourceUri, filedValue)
-		openSqlDocument(script, event.project!!)
+		openSqlDocument(script, project)
 	}
 
 	private fun substituteResource(resourceUri: String, objectId: String): String {
-		val errorLogScriptUrl = ResourceUtil.getResource(ViewAction::class.java, "/", resourceUri)
-		val queryTemplate = ResourceUtil.loadText(errorLogScriptUrl)
+		val queryTemplate = MsResourceUtil.readQuery(resourceUri)
 		return String.format(queryTemplate, objectId)
 	}
 
@@ -124,14 +119,17 @@ object ScriptActionUtil {
 	}
 
 	fun updateByResourceHandler(event: AnActionEvent, actionHandlers: HashMap<MsKind, ResourceActionHandler>) {
-		val selectedLabel = event.getData(MsDataKeys.LABELS)!!.first()
+		val selectedLabel = event.getData(MsDataKeys.LABELS)?.firstOrNull()
+		if (selectedLabel == null) {
+			event.presentation.isVisible = false
+			return
+		}
 		val labelKind = selectedLabel.kind
-		val actionHandler = actionHandlers.get(labelKind)
+		val actionHandler = actionHandlers[labelKind]
 		if (actionHandler != null) {
 			event.presentation.isVisible = true
-			event.presentation.text = actionHandlers[labelKind]!!.text
+			event.presentation.text = actionHandler.text
 			if (actionHandler.updateAction != null) actionHandler.updateAction.invoke(selectedLabel, event)
-
 		} else {
 			event.presentation.isVisible = false
 		}

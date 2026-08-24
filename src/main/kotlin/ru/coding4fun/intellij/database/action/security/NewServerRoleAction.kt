@@ -8,6 +8,6 @@ import ru.coding4fun.intellij.database.ui.form.security.ServerRoleDialog
 
 class NewServerRoleAction : NewModelAction<MsServerRoleModel, ServerRoleDialog>(
 	KindPaths.role,
-	ServerRoleDialog(),
+	::ServerRoleDialog,
 	SecurityDataProviders::getServerRole
 )

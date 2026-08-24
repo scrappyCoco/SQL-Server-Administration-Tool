@@ -8,6 +8,6 @@ import ru.coding4fun.intellij.database.ui.form.agent.AlertDialog
 
 class NewAlertAction: NewModelAction<MsAlertModel, AlertDialog>(
 	KindPaths.alert,
-	AlertDialog(),
+	::AlertDialog,
 	AgentDataProviders::getAlert) {
 }

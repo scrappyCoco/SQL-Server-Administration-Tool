@@ -8,6 +8,6 @@ import ru.coding4fun.intellij.database.ui.form.security.CertificateDialog
 
 class NewCertificateAction : NewModelAction<MsCertificateModel, CertificateDialog>(
 	KindPaths.certificate,
-	CertificateDialog(),
+	::CertificateDialog,
 	SecurityDataProviders::getCertificate
 )

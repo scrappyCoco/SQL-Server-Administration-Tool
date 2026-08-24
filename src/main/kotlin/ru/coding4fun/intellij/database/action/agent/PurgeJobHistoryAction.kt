@@ -1,5 +1,6 @@
 package ru.coding4fun.intellij.database.action.agent
 
+import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import ru.coding4fun.intellij.database.action.common.MsDataKeys
@@ -10,7 +11,8 @@ import ru.coding4fun.intellij.database.model.tree.MsKind
 
 class PurgeJobHistoryAction : AnAction() {
 	override fun actionPerformed(e: AnActionEvent) {
-		val labels = e.getData(MsDataKeys.LABELS)!!
+		val project = e.project ?: return
+		val labels = e.getData(MsDataKeys.LABELS) ?: return
 		val scriptBuilder = StringBuilder()
 
 		for (label in labels) {
@@ -19,8 +21,10 @@ class PurgeJobHistoryAction : AnAction() {
 				.append("  @oldest_date = NULL").appendJbLn()
 		}
 
-		openSqlDocument(scriptBuilder.toString(), e.project!!)
+		openSqlDocument(scriptBuilder.toString(), project)
 	}
 
 	override fun update(e: AnActionEvent) = updateVisibility(e, setOf(MsKind.JOB))
+
+	override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 }

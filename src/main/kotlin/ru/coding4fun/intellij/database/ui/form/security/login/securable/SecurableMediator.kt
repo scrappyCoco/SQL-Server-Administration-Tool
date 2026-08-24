@@ -5,7 +5,6 @@ import com.intellij.ui.*
 import com.intellij.ui.treeStructure.treetable.ListTreeTableModelOnColumns
 import com.intellij.ui.treeStructure.treetable.TreeColumnInfo
 import com.intellij.ui.treeStructure.treetable.TreeTable
-import com.intellij.util.castSafelyTo
 import com.intellij.util.ui.ColumnInfo
 import ru.coding4fun.intellij.database.model.common.BuiltinPermission
 import ru.coding4fun.intellij.database.model.common.Identity
@@ -62,7 +61,7 @@ class SecurableMediator(
 			it.setTreeCellRenderer(MyCellRenderer())
 			it.setRootVisible(false)
 			scrollPane.viewport.add(it)
-			treeTableSpeedSearch = TreeTableSpeedSearch(it)
+			treeTableSpeedSearch = TreeTableSpeedSearch.installOn(it)
 		}
 	}
 
@@ -110,7 +109,7 @@ class SecurableMediator(
 			row: Int,
 			hasFocus: Boolean
 		) {
-			val text = when (val userObject = value.castSafelyTo<DefaultMutableTreeNode>()?.userObject) {
+			val text = when (val userObject = (value as? DefaultMutableTreeNode)?.userObject) {
 				is String -> userObject
 				is Identity -> userObject.name
 				is Permission -> userObject.name
@@ -215,8 +214,8 @@ class SecurableMediator(
 		override fun getEditor(item: DefaultMutableTreeNode?): TableCellEditor? = BooleanTableCellEditor()
 		override fun getRenderer(item: DefaultMutableTreeNode?): TableCellRenderer? = BooleanTableCellRenderer()
 		override fun setValue(item: DefaultMutableTreeNode?, value: Boolean?) {
-			val permission = item!!.userObject.castSafelyTo<Permission>()!!
-			val msSecurable = item.parent.castSafelyTo<DefaultMutableTreeNode>()!!.userObject as MsSecurable
+			val permission = (item!!.userObject as? Permission)!!
+			val msSecurable = (item.parent as? DefaultMutableTreeNode)!!.userObject as MsSecurable
 			permission.setSecurable(msSecurable)
 			val prevState = permission.permission?.getCopy()
 			setPermission(permission, value!!)

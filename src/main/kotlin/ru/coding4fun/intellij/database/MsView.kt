@@ -1,6 +1,8 @@
 package ru.coding4fun.intellij.database
 
-import com.intellij.database.actions.DatabaseViewActions
+import com.intellij.openapi.actionSystem.ActionUpdateThread
+import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.actionSystem.ToggleAction
 import com.intellij.ide.CommonActionsManager
 import com.intellij.ide.projectView.PresentationData
 import com.intellij.ide.util.treeView.NodeRenderer
@@ -10,14 +12,16 @@ import com.intellij.openapi.Disposable
 import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.intellij.openapi.application.ReadAction
 import com.intellij.openapi.components.PersistentStateComponent
+import com.intellij.openapi.components.Service
+import com.intellij.openapi.components.State
+import com.intellij.openapi.components.Storage
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.SimpleToolWindowPanel
 import com.intellij.openapi.wm.ex.ToolWindowEx
 import com.intellij.ui.PopupHandler
 import com.intellij.ui.ScrollPaneFactory
 import com.intellij.ui.TreeSpeedSearch
-import com.intellij.util.xmlb.XmlSerializer
-import org.jdom.Element
+import com.intellij.util.xmlb.XmlSerializerUtil
 import ru.coding4fun.intellij.database.action.connection.ConnectionFromDbAction
 import ru.coding4fun.intellij.database.model.tree.TreeLabel
 import ru.coding4fun.intellij.database.tree.MsTreeModel
@@ -28,24 +32,27 @@ import java.awt.Component
 import javax.swing.JTree
 import javax.swing.tree.TreeCellRenderer
 
-class MsView(project: Project) : SimpleToolWindowPanel(true, true), PersistentStateComponent<Element>, Disposable {
-    override fun getState(): Element? {
-        return XmlSerializer.serialize(viewOptions, null)
+@Service(Service.Level.PROJECT)
+@State(
+    name = "ru.coding4fun.intellij.database.MsView",
+    storages = [Storage("msSqlAdmin.xml")]
+)
+class MsView(project: Project) : SimpleToolWindowPanel(true, true), PersistentStateComponent<MsViewOptions>, Disposable {
+    private val viewOptions: MsViewOptions = MsViewOptions()
+
+    override fun getState(): MsViewOptions {
+        return viewOptions
     }
 
-    override fun loadState(state: Element) {
-        XmlSerializer.deserializeInto(viewOptions, state)
+    override fun loadState(state: MsViewOptions) {
+        XmlSerializerUtil.copyBean(state, viewOptions)
     }
 
     private val tree: MsTree
-    private val viewOptions: MsViewOptions
-
-
     val treeModel: MsTreeModel
 
     init {
         val cellRenderer = MyRenderer()
-        viewOptions = MsViewOptions()
         treeModel = MsTreeModel(viewOptions)
 
         tree = MsTree(project).also {
@@ -65,17 +72,9 @@ class MsView(project: Project) : SimpleToolWindowPanel(true, true), PersistentSt
     }
 
     companion object {
-        private lateinit var INSTANCE: MsView
-        private var isInitialized: Boolean = false
-
         @JvmStatic
         fun getInstance(project: Project): MsView {
-            if (!isInitialized) {
-                isInitialized = true
-                INSTANCE = MsView(project)
-            }
-
-            return INSTANCE
+            return project.getService(MsView::class.java)
         }
     }
 
@@ -83,39 +82,39 @@ class MsView(project: Project) : SimpleToolWindowPanel(true, true), PersistentSt
         val group = DefaultActionGroup()
 
         group.addAction(
-            DatabaseViewActions.toggle(
-                "Group by Agent Category",
-                { viewOptions.groupByAgent },
-                { value ->
-                    viewOptions.groupByAgent = value
-                    treeModel.groupByAgent = value
-                },
-                { treeModel.toggleGroupForAgent() }
-            )
+            object : ToggleAction("Group by Agent Category") {
+                override fun isSelected(e: AnActionEvent): Boolean = viewOptions.groupByAgent
+                override fun setSelected(e: AnActionEvent, state: Boolean) {
+                    viewOptions.groupByAgent = state
+                    treeModel.groupByAgent = state
+                    treeModel.toggleGroupForAgent()
+                }
+                override fun getActionUpdateThread() = ActionUpdateThread.BGT
+            }
         )
 
         group.addAction(
-            DatabaseViewActions.toggle(
-                "Group by Login Type",
-                { viewOptions.groupByLogin },
-                { value ->
-                    viewOptions.groupByLogin = value
-                    treeModel.groupByLogin = value
-                },
-                { treeModel.toggleGroupForServerPrincipal() }
-            )
+            object : ToggleAction("Group by Login Type") {
+                override fun isSelected(e: AnActionEvent): Boolean = viewOptions.groupByLogin
+                override fun setSelected(e: AnActionEvent, state: Boolean) {
+                    viewOptions.groupByLogin = state
+                    treeModel.groupByLogin = state
+                    treeModel.toggleGroupForServerPrincipal()
+                }
+                override fun getActionUpdateThread() = ActionUpdateThread.BGT
+            }
         )
 
         group.addAction(
-            DatabaseViewActions.toggle(
-                "Group by DB",
-                { viewOptions.groupByDb },
-                { value ->
-                    viewOptions.groupByDb = value
-                    treeModel.groupByDb = value
-                },
-                { treeModel.toggleGroupForDb() }
-            )
+            object : ToggleAction("Group by DB") {
+                override fun isSelected(e: AnActionEvent): Boolean = viewOptions.groupByDb
+                override fun setSelected(e: AnActionEvent, state: Boolean) {
+                    viewOptions.groupByDb = state
+                    treeModel.groupByDb = state
+                    treeModel.toggleGroupForDb()
+                }
+                override fun getActionUpdateThread() = ActionUpdateThread.BGT
+            }
         )
 
         toolWindow.setAdditionalGearActions(group)

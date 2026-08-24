@@ -8,6 +8,6 @@ import ru.coding4fun.intellij.database.ui.form.security.SymmetricKeyDialog
 
 class NewSymmetricKeyAction : NewModelAction<MsSymmetricKeyModel, SymmetricKeyDialog>(
 	KindPaths.symmetricKey,
-	SymmetricKeyDialog(),
+	::SymmetricKeyDialog,
 	SecurityDataProviders::getSymmetricKey
 )

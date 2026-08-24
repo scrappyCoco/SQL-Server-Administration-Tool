@@ -1,5 +1,6 @@
 package ru.coding4fun.intellij.database.action.agent
 
+import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import ru.coding4fun.intellij.database.action.KindPaths
@@ -9,11 +10,14 @@ import ru.coding4fun.intellij.database.generation.agent.AgentCategoryUtil
 
 class NewJobCategoryAction : AnAction() {
 	override fun actionPerformed(e: AnActionEvent) {
+		val project = e.project ?: return
 		val script = AgentCategoryUtil.getAddScript(AgentCategoryUtil.Kind.Job)
-		openSqlDocument(script, e.project!!)
+		openSqlDocument(script, project)
 	}
 
 	override fun update(e: AnActionEvent) {
 		updateVisibility(e, KindPaths.job)
 	}
+
+	override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 }

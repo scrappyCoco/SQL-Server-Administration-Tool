@@ -23,14 +23,17 @@ class MsTree(private val project: Project) : Tree(), DataProvider, DumbAware {
 			return project
 		}
 
+		if (MsDataKeys.TREE_MODEL.`is`(dataId)) {
+			return model as? MsTreeModel
+		}
+
 		val selectedUiElements = this.getSelectedNodes(DefaultMutableTreeNode::class.java) { true }
-		if (selectedUiElements.any()) {
+		if (selectedUiElements.isNotEmpty()) {
 			when {
 				MsDataKeys.LABELS.`is`(dataId) -> return selectedUiElements.map { uiElement ->
 					uiElement.treeLabel
 				}.toTypedArray()
 				MsDataKeys.NODES.`is`(dataId) -> return selectedUiElements
-				MsDataKeys.TREE_MODEL.`is`(dataId) -> return model as MsTreeModel
 			}
 		}
 

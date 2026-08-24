@@ -23,13 +23,13 @@ object Kind2Icon {
 				getIconForEnabled(o, MsIcons.microsoftEnabled, MsIcons.microsoftDisabled, AllIcons.Providers.Microsoft)
 			},
 			MsKind.CERTIFICATE_MAPPED_LOGIN to { o ->
-				getIconForEnabled(o, MsIcons.certificateEnabled, MsIcons.certificateDisabled, DatabaseIcons.Rule)
+				getIconForEnabled(o, MsIcons.certificateEnabled, MsIcons.certificateDisabled, DatabaseIcons.BlueKey)
 			},
 			MsKind.WINDOWS_GROUP to { _ -> AllIcons.Providers.Microsoft },
-			MsKind.ASYMMETRIC_KEY_MAPPED_LOGIN to { _ -> DatabaseIcons.Rule },
-			MsKind.CERTIFICATE to { _ -> DatabaseIcons.Rule },
-			MsKind.SYMMETRIC_KEY to { _ -> DatabaseIcons.Rule },
-			MsKind.ASYMMETRIC_KEY to { _ -> DatabaseIcons.Rule },
+			MsKind.ASYMMETRIC_KEY_MAPPED_LOGIN to { _ -> DatabaseIcons.GoldKey },
+			MsKind.CERTIFICATE to { _ -> DatabaseIcons.BlueKey },
+			MsKind.SYMMETRIC_KEY to { _ -> DatabaseIcons.GoldKey },
+			MsKind.ASYMMETRIC_KEY to { _ -> DatabaseIcons.GoldKey },
 			MsKind.DATABASE_USER to { _ -> DatabaseIcons.User_mapping },
 			MsKind.CRYPTOGRAPHIC_PROVIDER to { o ->
 				getIconForEnabled(o, MsIcons.goldKeyEnabled, MsIcons.goldKeyDisabled, DatabaseIcons.GoldKey)
