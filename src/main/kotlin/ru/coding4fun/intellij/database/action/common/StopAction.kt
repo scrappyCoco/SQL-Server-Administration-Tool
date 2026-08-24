@@ -1,5 +1,6 @@
 package ru.coding4fun.intellij.database.action.common
 
+import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import ru.coding4fun.intellij.database.action.common.ScriptActionUtil.openScriptByResourceHandler
@@ -25,4 +26,5 @@ class StopAction: AnAction() {
 
 	override fun update(e: AnActionEvent) = updateByResourceHandler(e, handlers)
 	override fun actionPerformed(e: AnActionEvent) = openScriptByResourceHandler(e, handlers)
+	override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 }

@@ -8,6 +8,6 @@ import ru.coding4fun.intellij.database.ui.form.security.CredentialDialog
 
 class NewCredentialAction : NewModelAction<MsCredentialModel, CredentialDialog>(
 	KindPaths.credential,
-	CredentialDialog(),
+	::CredentialDialog,
 	SecurityDataProviders::getCredential
 )

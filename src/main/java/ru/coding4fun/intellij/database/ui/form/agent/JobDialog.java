@@ -17,6 +17,7 @@ import ru.coding4fun.intellij.database.ui.JComboBoxUtilKt;
 import ru.coding4fun.intellij.database.ui.form.ModelDialog;
 import ru.coding4fun.intellij.database.ui.form.UiDependencyManager;
 import ru.coding4fun.intellij.database.ui.form.UiDependencyRule;
+import ru.coding4fun.intellij.database.ui.form.agent.job.JobStepMediator;
 import ru.coding4fun.intellij.database.ui.form.common.CheckBoxListModTracker;
 import ru.coding4fun.intellij.database.ui.form.common.ModificationTracker;
 import ru.coding4fun.intellij.database.ui.form.state.CheckBoxGetter;
@@ -145,44 +146,63 @@ public class JobDialog extends JDialog implements ModelDialog<MsJobModel> {
 	@NotNull
 	@Contract(" -> new")
 	private MsJobStep getSelectedStep() {
-		return new MsJobStep("", "MyStepName",
-				123,
-				ComboBoxGetter.INSTANCE.getText(subSystemComboBox),
-				(short) 0,
-				(short) 0,
-				TextFieldGetter.INSTANCE.getText(commandTextArea),
+		String stepId = "";
+		String stepName = "Step";
+		int stepNumber = 1;
+		int selectedRow = stepTable.getSelectedRow();
+		if (selectedRow >= 0 && model.steps != null && selectedRow < model.steps.size()) {
+			MsJobStep existing = model.steps.get(selectedRow);
+			stepId = existing.getId();
+			stepName = existing.getName();
+			stepNumber = existing.getNumber();
+		}
+		String cmd = commandTextArea.getText();
+		String subSystem = ComboBoxGetter.INSTANCE.getText(subSystemComboBox);
+		return new MsJobStep(
+				stepId,
+				stepName,
+				stepNumber,
+				subSystem != null ? subSystem : "TSQL",
+				(short) 1,
+				(short) 2,
+				cmd != null ? cmd : "",
 				ComboBoxGetter.INSTANCE.getText(stepDatabaseComboBox),
 				ComboBoxGetter.INSTANCE.getText(proxyComboBox),
-				0,//TextFieldGetter.INSTANCE.getInt(retryAttemptsTextField),
-				0,//TextFieldGetter.INSTANCE.getInt(retryIntervalTextField),
-				"",
+				0,
+				0,
+				TextFieldGetter.INSTANCE.getText(outputFileTextField),
 				false,
 				false,
 				CheckBoxGetter.INSTANCE.apply(stepHistoryCheckBox),
 				CheckBoxGetter.INSTANCE.apply(jobHistoryCheckBox),
 				CheckBoxGetter.INSTANCE.apply(abortEventCheckBox),
 				false,
-				false);
+				false
+		);
 	}
 
 	private Unit updateSelectedStep(@NotNull final MsJobStep step) {
-		//1JComboBoxUtilKt.synchronizeByName(subSystemComboBox, dataProvider.getSubSystems(), step.getType(), null);
-		commandTextArea.setText(step.getCommand());
+		if (model.subSystems != null) {
+			JComboBoxUtilKt.synchronizeByName(subSystemComboBox, model.subSystems, step.getType(), null);
+		}
+		commandTextArea.setText(step.getCommand() != null ? step.getCommand() : "");
 
-		if ("TSQL".equals(step.getType())) {
+		if ("TSQL".equalsIgnoreCase(step.getType())) {
 			databaseLabel.setEnabled(true);
-			//JComboBoxUtilKt.synchronizeByName(stepDatabaseComboBox, dataProvider.getDatabases(), step.getDbName(), null);
+			stepDatabaseComboBox.setEnabled(true);
+			if (model.databases != null) {
+				JComboBoxUtilKt.synchronizeByName(stepDatabaseComboBox, model.databases, step.getDbName(), null);
+			}
 		} else {
 			databaseLabel.setEnabled(false);
 			stepDatabaseComboBox.setEnabled(false);
 			stepDatabaseComboBox.removeAllItems();
 		}
 
-		JComboBoxUtilKt.synchronizeByName(proxyComboBox, Collections.EMPTY_LIST, step.getProxyName(), useProxyCheckBox);
+		JComboBoxUtilKt.synchronizeByName(proxyComboBox, Collections.emptyList(), step.getProxyName(), useProxyCheckBox);
 		retryAttemptsTextField.setText(Integer.toString(step.getRetryAttempts()));
 		retryIntervalTextField.setText(Integer.toString(step.getRetryInterval()));
-		outputFileTextField.setText(step.getOutputFile());
-		//logTableCheckBox
+		outputFileTextField.setText(step.getOutputFile() != null ? step.getOutputFile() : "");
 		stepHistoryCheckBox.setSelected(step.getStepHistory());
 		jobHistoryCheckBox.setSelected(step.getJobHistory());
 		abortEventCheckBox.setSelected(step.getAbortEvent());
@@ -208,53 +228,54 @@ public class JobDialog extends JDialog implements ModelDialog<MsJobModel> {
 	}
 
 	private void bindTab2Steps() {
-		DialogUtilsKt.disableAll(stepsPanel);
-//		final List<MsJobStep> jobSteps = model.steps;
-//		jobStepModificationTracker = new JobStepMediator(stepTable, jobSteps, this::updateSelectedStep, this::getSelectedStep,
-//				subSystemComboBox, stepDatabaseComboBox, commandTextArea, useProxyCheckBox, proxyComboBox,
-//				retryAttemptsTextField, retryIntervalTextField, outputFileTextField, outputFileComboBox,
-//				logTableCheckBox, logTableComboBox, stepHistoryCheckBox, jobHistoryCheckBox, abortEventCheckBox);
-//
-//		final List<BasicIdentity> simpleJobSteps = jobSteps.stream()
-//				.map(it -> new BasicIdentity(it.getId(), it.getName()))
-//				.collect(Collectors.toList());
-//
-//		final String startStep = (oldModel == null) ? null : oldModel.getStartStepId();
-//		JComboBoxUtilKt.synchronizeById(startStepComboBox, simpleJobSteps, startStep, null);
-//		JComboBoxUtilKt.synchronize(outputFileComboBox, getOutputFilesOptions(), null, null);
-//		JComboBoxUtilKt.synchronize(logTableComboBox, getLogTableOptions(), logTableCheckBox, null);
+		final List<MsJobStep> jobSteps = model.steps != null ? model.steps : Collections.emptyList();
+		jobStepModTracker = new JobStepMediator(stepTable, jobSteps, this::updateSelectedStep, this::getSelectedStep,
+				subSystemComboBox, stepDatabaseComboBox, commandTextArea, useProxyCheckBox, proxyComboBox,
+				retryAttemptsTextField, retryIntervalTextField, outputFileTextField, outputFileComboBox,
+				logTableCheckBox, logTableComboBox, stepHistoryCheckBox, jobHistoryCheckBox, abortEventCheckBox);
+
+		final List<BasicIdentity> simpleJobSteps = jobSteps.stream()
+				.map(it -> new BasicIdentity(it.getId(), it.getName()))
+				.collect(Collectors.toList());
+
+		final MsJob oldModel = model.job.getOld();
+		final String startStep = (oldModel == null) ? null : oldModel.getStartStepId();
+		JComboBoxUtilKt.synchronizeById(startStepComboBox, simpleJobSteps, startStep, null);
+		JComboBoxUtilKt.synchronizeById(outputFileComboBox, getOutputFilesOptions(), null, null);
+		JComboBoxUtilKt.synchronizeById(logTableComboBox, getLogTableOptions(), null, logTableCheckBox);
 	}
 
 	private void bindTab3Schedule() {
 		scheduleModTracker = new CheckBoxListModTracker<>(scheduleScrollPane, model.schedules);
 	}
 
-//	private void bindTab5Notification(@NotNull MsJobComposite composite) {
-//		final List<BasicIdentity> jobOperators = composite.operaotrs;
-//
-//		final String eMailOperatorId = oldModel == null ? null : oldModel.getEMailOperatorId();
-//		JComboBoxUtilKt.synchronizeById(eMailComboBox, jobOperators, eMailOperatorId, eMailCheckBox);
-//
-//		final List<BasicIdentity> notifyNames = Arrays.stream(MsNotifyLevel.values())
-//				.map(level -> new BasicIdentity(Byte.toString(level.getId()), level.getWhenDescription()))
-//				.collect(Collectors.toList());
-//
-//		String emailNotifyLevel = oldModel == null || oldModel.getEMailNotifyLevel() == null
-//				? null
-//				: Byte.toString(oldModel.getEMailNotifyLevel().getId());
-//
-//		String eventNotifyLevel = oldModel == null || oldModel.getEventLogLevel() == null
-//				? null
-//				: Byte.toString(oldModel.getEventLogLevel().getId());
-//
-//		String deleteLevel = oldModel == null || oldModel.getDeleteLevel() == null
-//				? null
-//				: Byte.toString(oldModel.getDeleteLevel().getId());
-//
-//		JComboBoxUtilKt.synchronizeById(eMailActionComboBox, notifyNames, emailNotifyLevel, eMailCheckBox);
-//		JComboBoxUtilKt.synchronizeById(eventActionComboBox, notifyNames, eventNotifyLevel, eventCheckBox);
-//		JComboBoxUtilKt.synchronizeById(deleteActionComboBox, notifyNames, deleteLevel, deleteJobCheckBox);
-//	}
+	private void bindTab5Notification(@NotNull MsJobModel model) {
+		final List<BasicIdentity> jobOperators = model.operaotrs != null ? model.operaotrs : Collections.emptyList();
+
+		final MsJob oldModel = model.job.getOld();
+		final String eMailOperatorId = oldModel == null ? null : oldModel.getEMailOperatorId();
+		JComboBoxUtilKt.synchronizeById(eMailComboBox, jobOperators, eMailOperatorId, eMailCheckBox);
+
+		final List<BasicIdentity> notifyNames = Arrays.stream(MsNotifyLevel.values())
+				.map(level -> new BasicIdentity(Byte.toString(level.getId()), level.getWhenDescription()))
+				.collect(Collectors.toList());
+
+		String emailNotifyLevel = oldModel == null || oldModel.getEMailNotifyLevel() == null
+				? null
+				: Byte.toString(oldModel.getEMailNotifyLevel().getId());
+
+		String eventNotifyLevel = oldModel == null || oldModel.getEventLogLevel() == null
+				? null
+				: Byte.toString(oldModel.getEventLogLevel().getId());
+
+		String deleteLevel = oldModel == null || oldModel.getDeleteLevel() == null
+				? null
+				: Byte.toString(oldModel.getDeleteLevel().getId());
+
+		JComboBoxUtilKt.synchronizeById(eMailActionComboBox, notifyNames, emailNotifyLevel, eMailCheckBox);
+		JComboBoxUtilKt.synchronizeById(eventActionComboBox, notifyNames, eventNotifyLevel, eventCheckBox);
+		JComboBoxUtilKt.synchronizeById(deleteActionComboBox, notifyNames, deleteLevel, deleteJobCheckBox);
+	}
 
 	@NotNull
 	private List<BasicIdentity> getOutputFilesOptions() {
@@ -319,8 +340,15 @@ public class JobDialog extends JDialog implements ModelDialog<MsJobModel> {
 	@Override
 	public MsJobModel getModel() {
 		model.job.setNew(getNewModel());
-		model.setScheduleMods(scheduleModTracker.getModifications());
-		model.setAlertMods(alertModTracker.getModifications());
+		if (jobStepModTracker != null) {
+			model.setStepMods(jobStepModTracker.getModifications());
+		}
+		if (scheduleModTracker != null) {
+			model.setScheduleMods(scheduleModTracker.getModifications());
+		}
+		if (alertModTracker != null) {
+			model.setAlertMods(alertModTracker.getModifications());
+		}
 		return model;
 	}
 
@@ -352,7 +380,7 @@ public class JobDialog extends JDialog implements ModelDialog<MsJobModel> {
 		bindTab2Steps();
 		bindTab3Schedule();
 		bindTab4Alert();
-//		bindTab5Notification(model);
+		bindTab5Notification(model);
 
 		for (UiDependencyRule uiRule : uiRules) {
 			uiRule.apply();

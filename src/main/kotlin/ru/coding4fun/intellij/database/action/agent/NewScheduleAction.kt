@@ -8,6 +8,6 @@ import ru.coding4fun.intellij.database.ui.form.agent.ScheduleDialog
 
 class NewScheduleAction : NewModelAction<MsScheduleModel, ScheduleDialog>(
 	KindPaths.schedule,
-	ScheduleDialog(),
+	::ScheduleDialog,
 	AgentDataProviders::getSchedule
 )

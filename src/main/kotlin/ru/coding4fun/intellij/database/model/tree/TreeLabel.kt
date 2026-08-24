@@ -5,9 +5,9 @@ import ru.coding4fun.intellij.database.model.common.Identity
 import ru.coding4fun.intellij.database.model.common.Kind
 
 data class TreeLabel(
-	override var id: String,
-	override var name: String,
-	override val kind: MsKind,
+	override var id: String = "",
+	override var name: String = "",
+	override val kind: MsKind = MsKind.UNDEFINED,
 	var isEnabled: Boolean? = null,
 	var isRunning: Boolean? = null,
 	var isNotUsed: Boolean? = null,

@@ -2,16 +2,27 @@ DECLARE @SEPARATOR NVARCHAR(MAX) = N':^%^:';
 DECLARE @sql NVARCHAR(MAX) = N'';
 
 SELECT @sql += N'UNION ALL
-SELECT id        = N''' + databases.name + @SEPARATOR + N''' + CAST(certificates.certificate_id AS VARCHAR(10)),
+SELECT id        = N''' + REPLACE(databases.name, '''', '''''') + @SEPARATOR + N''' + CAST(certificates.certificate_id AS VARCHAR(10)),
        name      = certificates.name COLLATE DATABASE_DEFAULT,
-       groupName = N''' + databases.name + N''',
+       groupName = N''' + REPLACE(databases.name, '''', '''''') + N''',
        kind      = ''CERTIFICATE''
-FROM [' + databases.name + N'].sys.certificates
+FROM ' + QUOTENAME(databases.name) + N'.sys.certificates
 '
 FROM sys.databases
-WHERE state_desc = 'ONLINE';
+WHERE state_desc = 'ONLINE'
+  AND HAS_DBACCESS(name) = 1;
 
-SET @sql = STUFF(@sql, 1, LEN(N'UNION ALL'), N'');
-SET @sql = N'SELECT * FROM (' + @sql + N') AS R ORDER BY name ASC;'
-
-EXEC (@sql);
+IF @sql IS NOT NULL AND LEN(@sql) > 0
+BEGIN
+    SET @sql = STUFF(@sql, 1, LEN(N'UNION ALL'), N'');
+    SET @sql = N'SELECT * FROM (' + @sql + N') AS R ORDER BY name ASC;';
+    EXEC (@sql);
+END
+ELSE
+BEGIN
+    SELECT id        = CAST(NULL AS NVARCHAR(50)),
+           name      = CAST(NULL AS NVARCHAR(128)),
+           groupName = CAST(NULL AS NVARCHAR(128)),
+           kind      = CAST(NULL AS VARCHAR(50))
+    WHERE 1 = 0;
+END

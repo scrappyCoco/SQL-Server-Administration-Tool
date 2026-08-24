@@ -11,17 +11,21 @@ abstract class FolderBuilder(val folderNode: DefaultMutableTreeNode, protected v
 		this.clear()
 	}
 
-	private fun clear() {
+	fun clear() {
 		folderNode.removeAllChildren()
 		treeModel.reload(folderNode)
-		folderNode.treeLabel.children!!.clear()
+		folderNode.treeLabel.children?.clear()
 	}
 
 	abstract fun distribute(treeLabels: Collection<TreeLabel>)
 
 	fun reDraw() {
-		ApplicationManager.getApplication().invokeLater {
+		if (ApplicationManager.getApplication().isDispatchThread) {
 			treeModel.reload(folderNode)
+		} else {
+			ApplicationManager.getApplication().invokeLater {
+				treeModel.reload(folderNode)
+			}
 		}
 	}
 }

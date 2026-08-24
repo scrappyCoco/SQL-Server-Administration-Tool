@@ -8,6 +8,6 @@ import ru.coding4fun.intellij.database.ui.form.agent.OperatorDialog
 
 class NewOperatorAction : NewModelAction<MsOperatorModel, OperatorDialog>(
 	KindPaths.operator,
-	OperatorDialog(),
+	::OperatorDialog,
 	AgentDataProviders::getOperator
 )

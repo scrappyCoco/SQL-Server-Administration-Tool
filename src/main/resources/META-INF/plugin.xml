@@ -2,11 +2,9 @@
     <id>ru.coding4fun.intellij.database</id>
     <name>SQL Server Administration Tool</name>
     <vendor email="coding4fun@list.ru" url="https://github.com/scrappyCoco/Painless-Transact-SQL">Coding4fun</vendor>
-    <version>2019.3.1</version>
 
+    <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.database</depends>
-    <depends>com.intellij.modules.database</depends>
-    <depends>com.intellij.modules.sql</depends>
 
     <description><![CDATA[
         <p>This plugin allow to manage security and agent objects in MS SQL (Microsoft SQL Server).
@@ -21,12 +19,11 @@
         </ul>
     ]]></change-notes>
 
-    <idea-version since-build="193.4099.12"/>
-
     <extensions defaultExtensionNs="com.intellij">
         <webHelpProvider implementation="ru.coding4fun.intellij.database.MsWebHelpProvider"/>
         <toolWindow id="MS SQL" anchor="left"
                     factoryClass="ru.coding4fun.intellij.database.MsToolWindowFactory"/>
+        <projectService serviceImplementation="ru.coding4fun.intellij.database.MsView"/>
         <!-- Database Access | Tree -->
         <projectService
                 serviceInterface="ru.coding4fun.intellij.database.tree.MsTreeManager"
@@ -74,7 +71,9 @@
         <action class="ru.coding4fun.intellij.database.action.connection.ConnectionFromMsAction"
                 id="ConnectionAction"
                 text="Open Administration Tool"
-                popup="true">
+                description="Open Microsoft SQL Server Administration Tool"
+                icon="AllIcons.Providers.SqlServer">
+            <add-to-group group-id="DatabaseViewPopupMenu" anchor="last"/>
             <add-to-group group-id="DatabaseView.Tools" anchor="last"/>
         </action>
 

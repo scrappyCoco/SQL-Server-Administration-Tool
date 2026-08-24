@@ -28,9 +28,10 @@ object MsSqlScriptPreview {
 		sqlPreviewPanel.add(dgPreviewPanel, CENTER)
 
 		fun updatePreview() {
-			dgPreviewPanel.query = if (modelHolder.isAlterMode)
+			val sql = if (modelHolder.isAlterMode)
 				scriptGenerator.getAlterScript(modelHolder.model)
 			else scriptGenerator.getCreateScript(modelHolder.model)
+			dgPreviewPanel.previewComponent.setQuery(sql)
 		}
 
 		for (panel in panels) {

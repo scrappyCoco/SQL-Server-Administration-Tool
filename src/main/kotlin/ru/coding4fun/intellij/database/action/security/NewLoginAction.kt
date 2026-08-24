@@ -8,6 +8,6 @@ import ru.coding4fun.intellij.database.ui.form.security.LoginDialog
 
 class NewLoginAction: NewModelAction<MsLoginModel, LoginDialog>(
 	KindPaths.login,
-	LoginDialog(),
+	::LoginDialog,
 	SecurityDataProviders::getLogin
 )

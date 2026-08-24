@@ -15,7 +15,7 @@ object JobGenerator : ScriptGeneratorBase<MsJobModel>() {
 		appendJobScript(model.job, scriptBuilder)
 		appendAlerts(model.alertMods, scriptBuilder, jobName)
 		appendSchedules(model.scheduleMods, scriptBuilder, jobName)
-		//appendJobSteps(model.steps, scriptBuilder, jobName)
+		appendJobSteps(model.stepMods, scriptBuilder, jobName)
 		return scriptBuilder
 	}
 
@@ -34,7 +34,7 @@ object JobGenerator : ScriptGeneratorBase<MsJobModel>() {
 		appendJobScript(model.job, scriptBuilder)
 		appendAlerts(model.alertMods, scriptBuilder, model.job.new!!.name)
 		appendSchedules(model.scheduleMods, scriptBuilder, model.job.new!!.name)
-		//appendJobSteps(model.steps, scriptBuilder, model.job.new!!.name)
+		appendJobSteps(model.stepMods, scriptBuilder, model.job.new!!.name)
 		return scriptBuilder.toString()
 	}
 

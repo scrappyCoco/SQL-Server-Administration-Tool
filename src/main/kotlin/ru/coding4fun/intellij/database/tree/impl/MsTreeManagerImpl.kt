@@ -7,6 +7,7 @@ import ru.coding4fun.intellij.database.client.MsConnectionManager
 import ru.coding4fun.intellij.database.client.QueryDefinition
 import ru.coding4fun.intellij.database.extension.treeLabel
 import ru.coding4fun.intellij.database.model.tree.MsKind
+import ru.coding4fun.intellij.database.model.tree.TreeLabel
 import ru.coding4fun.intellij.database.model.tree.isRoot
 import ru.coding4fun.intellij.database.tree.MsTreeManager
 import ru.coding4fun.intellij.database.tree.MsTreeModel
@@ -21,8 +22,11 @@ class MsTreeManagerImpl(project: Project) : MsTreeManager, MsClient(project) {
 		progressDesc: String,
 		folderBuilder: FolderBuilder
 	) : QueryDefinition(resPath, progressDesc, Consumer {
-		folderBuilder.distribute(it.getObjects())
-		folderBuilder.reDraw()
+		val objects = it.getObjects<TreeLabel>()
+		com.intellij.openapi.application.ApplicationManager.getApplication().invokeLater {
+			folderBuilder.distribute(objects)
+			folderBuilder.reDraw()
+		}
 	}, null)
 
 	private val descriptions = hashMapOf(

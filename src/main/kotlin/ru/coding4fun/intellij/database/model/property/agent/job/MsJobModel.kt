@@ -16,6 +16,7 @@ class MsJobModel : Named {
 	lateinit var subSystems: List<BasicIdentity>
 	lateinit var databases: List<BasicIdentity>
 
+	var stepMods: Modifications<MsJobStep> = emptyList<MsJobStep>().toModificationList()
 	var alertMods: Modifications<MsAlert> = emptyList<MsAlert>().toModificationList()
 	var scheduleMods: Modifications<MsSchedule> = emptyList<MsSchedule>().toModificationList()
 	override var name: String

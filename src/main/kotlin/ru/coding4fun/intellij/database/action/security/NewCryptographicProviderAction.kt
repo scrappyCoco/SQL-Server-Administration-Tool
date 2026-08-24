@@ -11,6 +11,6 @@ import ru.coding4fun.intellij.database.ui.form.security.CryptographicProviderDia
 
 class NewCryptographicProviderAction : NewModelAction<MsCryptographicProviderModel, CryptographicProviderDialog>(
 	KindPaths.cryptographicProvider,
-	CryptographicProviderDialog(),
+	::CryptographicProviderDialog,
 	SecurityDataProviders::getCryptographicProvider
 )

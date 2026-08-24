@@ -1,5 +1,6 @@
 package ru.coding4fun.intellij.database.action.common
 
+import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.project.Project
@@ -11,11 +12,15 @@ import javax.swing.JDialog
 
 abstract class NewModelAction<Model, Dialog>(
 	private val targetKinds: Set<MsKind>,
-	private val dialog: Dialog,
+	private val dialogSupplier: () -> Dialog,
 	private val dataProviderFun: ((Project) -> ModelDataProvider<Model>)
 ): AnAction()
 	where Dialog: ModelDialog<Model>,
 		  Dialog: JDialog {
-	override fun actionPerformed(e: AnActionEvent) = displayDialog(dialog, e.project!!, dataProviderFun(e.project!!), null)
+	override fun actionPerformed(e: AnActionEvent) {
+		val project = e.project ?: return
+		displayDialog(dialogSupplier(), project, dataProviderFun(project), null)
+	}
 	override fun update(e: AnActionEvent) = ScriptActionUtil.updateVisibility(e, targetKinds)
+	override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 }

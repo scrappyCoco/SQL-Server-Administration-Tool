@@ -10,9 +10,9 @@ import com.intellij.openapi.wm.ex.ToolWindowEx
 class MsToolWindowFactory : ToolWindowFactory {
     override fun createToolWindowContent(project: Project, toolWindow: ToolWindow) {
         toolWindow.setAvailable(true, null)
-        toolWindow.isToHideOnEmptyContent = true
+        toolWindow.setToHideOnEmptyContent(true)
         toolWindow.title = "MS SQL"
-        toolWindow.icon = AllIcons.General.ExternalTools
+        toolWindow.setIcon(AllIcons.General.ExternalTools)
         toolWindow.helpId = "ru.coding4fun.intellij.database.help.general"
 
         val view = MsView.getInstance(project)
@@ -22,7 +22,7 @@ class MsToolWindowFactory : ToolWindowFactory {
         val treeViewComponent = view.component
 
         val treeViewContent = toolWindowContentManager.factory.createContent(treeViewComponent, null, false)
-		treeViewContent.disposer = view
+		treeViewContent.setDisposer(view)
         treeViewContent.isCloseable = false
         treeViewContent.preferredFocusableComponent = treeViewComponent
         toolWindowContentManager.addContent(treeViewContent)
